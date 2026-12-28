@@ -16,13 +16,14 @@ export function refreshPromptUsage() {
 }
 
 // Header pill for the current context (personal account or the selected org): the plan name and
-// this month's agent prompts. Free plans get an Upgrade segment; paid plans open their subscription
-// details for members allowed to manage billing. `upgradeOnlyWhenOut` hides the Upgrade segment
+// this month's agent prompts. Free plans get an Upgrade segment; paid subscriptions open their
+// details for members allowed to manage billing. Accounts granted paid features without a
+// subscription show as "Pro", with no details to open. `upgradeOnlyWhenOut` hides the Upgrade segment
 // until the prompts run out, for tighter spaces like the workspace header.
 export function PlanButton({ upgradeOnlyWhenOut = false }: { upgradeOnlyWhenOut?: boolean }) {
   const { orgId, has } = useAuth();
   const payerType = orgId ? "organization" : "user";
-  const { data: subscription } = useSubscription({ for: payerType });
+  const { data: subscription, isLoading } = useSubscription({ for: payerType });
   const [usage, setUsage] = useState<Usage>(null);
   const openUpgrade = useUpgradeDialog();
 
@@ -41,10 +42,15 @@ export function PlanButton({ upgradeOnlyWhenOut = false }: { upgradeOnlyWhenOut?
   if (!usage) return null;
 
   const { used, limit, isPaid } = usage;
+  // Wait for the subscription, so a Team plan doesn't briefly show as "Pro".
+  if (isPaid && isLoading) return null;
+
   const isOut = used >= limit;
-  const planName =
-    subscription?.subscriptionItems.find((item) => item.status === "active" && !item.plan.isDefault)?.plan.name ??
-    "Free";
+  // past_due still counts as paid, matching getEntitlements.
+  const paidPlan = subscription?.subscriptionItems.find(
+    (item) => (item.status === "active" || item.status === "past_due") && !item.plan.isDefault
+  )?.plan;
+  const planName = paidPlan?.name ?? (isPaid ? "Pro" : "Free");
 
   const upgrade = () =>
     openUpgrade({
@@ -72,7 +78,7 @@ export function PlanButton({ upgradeOnlyWhenOut = false }: { upgradeOnlyWhenOut?
     </button>
   );
 
-  const canManage = isPaid && (!orgId || has?.({ permission: "org:sys_billing:manage" }));
+  const canManage = isPaid && !!paidPlan && (!orgId || has?.({ permission: "org:sys_billing:manage" }));
 
   return (
     <div className="flex h-8 items-center overflow-hidden rounded-full border border-white/10 bg-white/3 text-xs">

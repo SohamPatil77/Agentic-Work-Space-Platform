@@ -21,12 +21,31 @@ export async function getWorkspaceOwnerId(workspaceId: string) {
   return workspaceOwnerId(workspace);
 }
 
-// The owner's plan features, looked up from Clerk on the server. This works for any owner, not
-// just the org selected in the viewer's switcher, and even for signed-out viewers (shared links).
+// The Clerk user or organization behind an owner id, or null if Clerk can't return it.
+async function getOwnerAccount(ownerId: string) {
+  try {
+    const clerk = await clerkClient();
+    if (ownerId.startsWith("org_")) {
+      const org = await clerk.organizations.getOrganization({ organizationId: ownerId, includeMembersCount: true });
+      return { privateMetadata: org.privateMetadata, members: org.membersCount ?? 1 };
+    }
+    const user = await clerk.users.getUser(ownerId);
+    return { privateMetadata: user.privateMetadata, members: 1 };
+  } catch (error) {
+    console.error("Could not load the Clerk account for entitlements", error);
+    return null;
+  }
+}
+
+// The owner's features, looked up from Clerk on the server: those of their subscribed plan, plus any
+// granted by hand in privateMetadata.features (an array of feature slugs, never sent to the browser).
+// This works for any owner, not just the org selected in the viewer's switcher, and even for
+// signed-out viewers (shared links).
 export async function getEntitlements(ownerId: string) {
   const clerk = await clerkClient();
   const isOrg = ownerId.startsWith("org_");
   const features = new Set<string>();
+  const accountPromise = getOwnerAccount(ownerId);
 
   try {
     const subscription = isOrg
@@ -39,18 +58,17 @@ export async function getEntitlements(ownerId: string) {
       }
     }
   } catch {
-    // No subscription (or Clerk unreachable): treat as the free plan.
+    // No subscription (or billing unreachable): only granted features apply.
+  }
+
+  const account = await accountPromise;
+  const granted = account?.privateMetadata?.features;
+  if (Array.isArray(granted)) {
+    granted.forEach((feature) => typeof feature === "string" && features.add(feature));
   }
 
   const paid = PROMPT_FEATURES.find(({ feature }) => features.has(feature));
-  let promptLimit = FREE_MONTHLY_PROMPTS;
-  if (paid) {
-    const members = isOrg
-      ? ((await clerk.organizations.getOrganization({ organizationId: ownerId, includeMembersCount: true }))
-          .membersCount ?? 1)
-      : 1;
-    promptLimit = paid.perMember * members;
-  }
+  const promptLimit = paid ? paid.perMember * (account?.members ?? 1) : FREE_MONTHLY_PROMPTS;
 
   return {
     isPaid: !!paid,
