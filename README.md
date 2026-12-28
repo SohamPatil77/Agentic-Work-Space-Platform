@@ -1,10 +1,10 @@
-# Outpost
+# Nexora
 
 **An agentic workspace where an AI agent draws on a canvas and writes documents while your team works alongside it in real time.**
 
 ## Overview
 
-Planning a project usually means switching between a document, a whiteboard and an AI chat. Outpost puts all three in one workspace. Describe what you want to plan, and the agent draws the diagram and writes the document for you and your team to edit.
+Planning a project usually means switching between a document, a whiteboard and an AI chat. Nexora puts all three in one workspace. Describe what you want to plan, and the agent draws the diagram and writes the document for you and your team to edit.
 
 ## Features
 
