@@ -1,5 +1,5 @@
 import { LayoutGrid, FileText, KanbanSquare } from "lucide-react";
-import { CanvasMock, DocsMock, BoardMock } from "../_components/SurfaceVisuals";
+import { CanvasVisual, DocsVisual, BoardVisual } from "../_components/SurfaceVisuals";
 
 // Static copy for the landing page, kept out of the markup so it's easy to edit.
 
@@ -17,7 +17,7 @@ export const SURFACES = [
       "Follow-up edits: ask for changes and it edits shapes in place",
       "ERD tables with typed columns and key badges",
     ],
-    visual: CanvasMock,
+    visual: CanvasVisual,
   },
   {
     icon: FileText,
@@ -29,7 +29,7 @@ export const SURFACES = [
       '"Write this diagram up as a spec" pulls structure automatically',
       "Rewrite or summarize any section on command",
     ],
-    visual: DocsMock,
+    visual: DocsVisual,
   },
   {
     icon: KanbanSquare,
@@ -41,7 +41,7 @@ export const SURFACES = [
       "Live cursors and edits on the canvas and in docs",
       "Anyone in your org can join any workspace instantly",
     ],
-    visual: BoardMock,
+    visual: BoardVisual,
   },
 ];
 

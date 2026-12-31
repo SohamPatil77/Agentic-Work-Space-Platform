@@ -7,6 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  /* The purples of the Nexora logo, for illustrations and the background pattern */
+  --color-brand: #7b48f5;
+  --color-brand-soft: #b8a2ff;
   /* Bind Tailwind's font-sans to the Geist variable next/font actually injects */
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -112,11 +115,10 @@
   }
 }
 
-/* Topographic contours (public/textures/topo.svg): Nexora's background identity, a nod to
-   mapping unknown territory. Opt-in per section, never over the doc or canvas editors.
-   The SVG is used as a mask over a color gradient, so lines glow amber at the center and cool to grey
-   at the edges; a second mask layer fades the whole map out softly. */
-@utility topo-bg {
+/* Nexora's background: the isometric grid its logo is built on, with a few cubes picked out. The SVG
+   tile is a mask over a purple glow, and a second mask fades it out towards the edges. Opt-in per
+   section, never over the doc or canvas editors. */
+@utility iso-bg {
   position: relative;
   isolation: isolate;
 
@@ -126,65 +128,14 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: radial-gradient(ellipse 40% 50% at 50% 42%,
-        oklch(0.78 0.16 60),
-        oklch(0.74 0.16 55 / 0.55) 45%,
-        oklch(1 0 0 / 0.45) 75%);
+    background: radial-gradient(ellipse 60% 60% at 50% 40%, var(--color-brand-soft), var(--color-brand) 60%);
     mask-image:
-      url("/textures/topo.svg"),
-      radial-gradient(ellipse 75% 70% at 50% 45%, black 30%, transparent 85%);
-    mask-size: cover, 100% 100%;
-    mask-position: center;
-    mask-repeat: no-repeat;
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='336' height='288'%3E%3Cdefs%3E%3Cpattern id='g' width='84' height='48' patternUnits='userSpaceOnUse'%3E%3Cpath d='M0 0V48M42 0V48M84 0V48M0 0L84 48M0 48L84 0' fill='none' stroke='%23fff' stroke-opacity='.22'/%3E%3C/pattern%3E%3Cg id='c' fill='%23fff'%3E%3Cpath d='M0-48L42-24L0 0L-42-24Z' fill-opacity='.42'/%3E%3Cpath d='M-42-24L0 0V48L-42 24Z' fill-opacity='.24'/%3E%3Cpath d='M42-24L0 0V48L42 24Z' fill-opacity='.1'/%3E%3C/g%3E%3C/defs%3E%3Crect width='336' height='288' fill='url(%23g)'/%3E%3Cuse href='%23c' x='84' y='96'/%3E%3Cuse href='%23c' x='252' y='192'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse 75% 75% at 50% 45%, black 15%, transparent 90%);
+    mask-size: 336px 288px, 100% 100%;
+    mask-position: center top, center;
+    mask-repeat: repeat, no-repeat;
     mask-composite: intersect;
-    opacity: 0.55;
-  }
-}
-
-/* Registration marks: small amber corner ticks just outside an element, like the crop marks on a
-   printed map sheet. Put it on a wrapper, since an overflow-hidden element would clip them. */
-@utility survey-frame {
-  position: relative;
-
-  &::after {
-    --mark: oklch(0.74 0.16 55 / 0.7);
-    --size: 14px;
-    content: "";
-    position: absolute;
-    inset: -8px;
-    pointer-events: none;
-    background:
-      linear-gradient(var(--mark), var(--mark)) top left / var(--size) 1px,
-      linear-gradient(var(--mark), var(--mark)) top left / 1px var(--size),
-      linear-gradient(var(--mark), var(--mark)) top right / var(--size) 1px,
-      linear-gradient(var(--mark), var(--mark)) top right / 1px var(--size),
-      linear-gradient(var(--mark), var(--mark)) bottom left / var(--size) 1px,
-      linear-gradient(var(--mark), var(--mark)) bottom left / 1px var(--size),
-      linear-gradient(var(--mark), var(--mark)) bottom right / var(--size) 1px,
-      linear-gradient(var(--mark), var(--mark)) bottom right / 1px var(--size);
-    background-repeat: no-repeat;
-  }
-}
-
-/* Scroll-linked tilt: starts leaning back from the top, shifted up to close the gap the tilt
-   opens above it, and settles flat into its normal position over the first 500px of scroll. Pure CSS (scroll-driven animations); browsers without support, and anyone who
-   prefers reduced motion, just see it flat. */
-@keyframes scroll-tilt {
-  from {
-    transform: perspective(1400px) translateY(-70px) rotateX(22deg) scale(0.96);
-  }
-
-  to {
-    transform: perspective(1400px) translateY(0) rotateX(0deg) scale(1);
-  }
-}
-
-@utility scroll-tilt {
-  @supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: scroll-tilt linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 500px;
-    }
+    opacity: 0.5;
   }
 }

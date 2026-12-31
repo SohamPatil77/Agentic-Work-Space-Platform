@@ -49,7 +49,7 @@ export function DashboardPrompt() {
   };
 
   return (
-    <section className="topo-bg mx-auto mb-14 w-full max-w-4xl px-6 py-10 text-center">
+    <section className="iso-bg mx-auto mb-14 w-full max-w-4xl px-6 py-10 text-center">
       <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">What are we planning today?</h2>
       <p className="mt-2 text-muted-foreground">Describe it, and the agent drafts the doc and the canvas for you.</p>
 

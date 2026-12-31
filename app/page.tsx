@@ -1,22 +1,23 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { MapAnnotations } from "./_components/MapAnnotations";
+import { HeroPreview } from "./_components/HeroPreview";
+import { HowItWorks } from "./_components/HowItWorks";
+import { StartButton } from "./_components/StartButton";
 import { PricingPlans } from "@/components/PricingPlans";
 import { AUDIENCES, STEPS, SURFACES } from "./_data/landing";
 
+// Public for everyone, signed in or not. The app itself starts at /dashboard.
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col">
-      {/* Hero, over the topographic contours that give Nexora its look */}
-      <section className="topo-bg px-6 pt-10 pb-24 md:px-10 md:pt-16">
-        <MapAnnotations />
+      {/* Hero, over the isometric pattern taken from the Nexora logo */}
+      <section className="iso-bg px-6 pt-10 pb-24 md:px-10 md:pt-16">
         <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
           <SectionLabel>Early access</SectionLabel>
 
           <h1 className="mt-2 max-w-3xl text-4xl font-semibold tracking-tight md:text-6xl">
-            <span className="text-primary">Nexora</span> for whatever
+            A <span className="text-primary">home base</span> for whatever
             you&apos;re building
           </h1>
 
@@ -26,36 +27,14 @@ export default function Home() {
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" className="gap-2 text-base">
-              <Link href="/sign-up">
-                Start building free <ArrowRight className="size-4" />
-              </Link>
-            </Button>
+            <StartButton label="Start building free" />
             <Button asChild size="lg" variant="outline" className="text-base">
               <Link href="#how-it-works">See how it works</Link>
             </Button>
           </div>
         </div>
 
-        {/* Product walkthrough. Muted + playsInline are required for autoplay on mobile; WebM is
-            smaller, with MP4 as the fallback for browsers without VP9. */}
-        <div className="survey-frame scroll-tilt mx-auto mt-16 max-w-5xl">
-          {/* A slightly narrower frame than the 16:9 video, so object-cover trims the sides. */}
-          <div className="aspect-16/9.25 overflow-hidden rounded-2xl border border-white/10 bg-card shadow-2xl shadow-black/40">
-            <video
-              autoPlay
-              muted
-              loop
-              playsInline
-              poster="/videos/hero-poster.jpg"
-              aria-label="Nexora walkthrough: the agent draws an architecture diagram and writes the spec"
-              className="size-full object-cover"
-            >
-              <source src="/videos/hero.webm" type="video/webm" />
-              <source src="/videos/hero.mp4" type="video/mp4" />
-            </video>
-          </div>
-        </div>
+        <HeroPreview />
       </section>
 
       {/* Social proof — short and factual since there's no real customer logos yet at early access */}
@@ -116,17 +95,7 @@ export default function Home() {
           <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
             Watch it think, not just the result
           </h2>
-          <div className="mt-12 grid gap-10 md:grid-cols-3">
-            {STEPS.map((step, i) => (
-              <Step
-                key={step.title}
-                number={String(i + 1).padStart(2, "0")}
-                title={step.title}
-              >
-                {step.body}
-              </Step>
-            ))}
-          </div>
+          <HowItWorks steps={STEPS} />
         </div>
       </section>
 
@@ -147,9 +116,8 @@ export default function Home() {
         <PricingPlans />
       </section>
 
-      {/* Closing CTA, back over the map so the page opens and closes on it */}
-      <section className="topo-bg border-t border-white/10 px-6 py-28 md:px-10">
-        <MapAnnotations />
+      {/* Closing CTA, back over the same pattern so the page opens and closes on it */}
+      <section className="iso-bg border-t border-white/10 px-6 py-28 md:px-10">
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
           <Image
             src="/brand/mascot-dark.png"
@@ -161,16 +129,12 @@ export default function Home() {
           <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
             Give your workspace a collaborator
           </h2>
-          <Button asChild size="lg" className="gap-2 text-base">
-            <Link href="/sign-up">
-              Get started free <ArrowRight className="size-4" />
-            </Link>
-          </Button>
+          <StartButton label="Get started free" />
         </div>
       </section>
 
       <footer className="border-t border-white/10 px-6 py-8 text-center text-sm text-muted-foreground md:px-10">
-        Made with ❤️ by Nexora
+        © 2026 Nexora
       </footer>
     </div>
   );
@@ -215,42 +179,18 @@ function SurfaceRow({
           ))}
         </ul>
       </div>
-      {/* Static mock UI for each surface */}
+      {/* Illustration for each surface */}
       <div className="flex-1">{visual}</div>
     </div>
   );
 }
 
-// Map-legend style eyebrow above a heading, matching the corner annotations.
+// Small eyebrow label above a heading.
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
     <p className="mb-4 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-primary/80">
       <span className="size-1.5 rotate-45 border border-primary/70" />
       {children}
     </p>
-  );
-}
-
-function Step({
-  number,
-  title,
-  children,
-}: {
-  number: string;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div>
-      {/* Waypoint on a dashed trail, so the steps read as one route */}
-      <div className="flex items-center gap-3">
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-primary/60 font-mono text-[10px] text-primary">
-          {number}
-        </span>
-        <span className="h-px flex-1 border-t border-dashed border-white/15" />
-      </div>
-      <h3 className="mt-4 font-medium">{title}</h3>
-      <p className="mt-2 text-sm text-muted-foreground">{children}</p>
-    </div>
   );
 }
